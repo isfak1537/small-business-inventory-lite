@@ -73,3 +73,7 @@ web/            Flutter Web shell and PWA metadata
 ## Portfolio readiness
 
 The application is suitable for a live frontend portfolio demonstration after a successful `flutter build web --release`. It accurately demonstrates local/offline inventory management; persistent multi-user accounts and cloud data would require a separate backend by design.
+
+## Live Demo
+
+🚀 [View Live Demo](https://small-business-inventory-lite-verce.vercel.app/)
