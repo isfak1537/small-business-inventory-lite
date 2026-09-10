@@ -6,7 +6,7 @@ import 'add_edit_product_screen.dart';
 // InventoryListScreen displays the full catalog of products.
 // It includes a search bar to filter the items.
 class InventoryListScreen extends StatefulWidget {
-  const InventoryListScreen({Key? key}) : super(key: key);
+  const InventoryListScreen({super.key});
 
   @override
   State<InventoryListScreen> createState() => _InventoryListScreenState();
@@ -26,10 +26,7 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Inventory List'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('Inventory List'), centerTitle: true),
       body: Column(
         children: [
           // Search Bar
@@ -69,7 +66,9 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
                             product.name,
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
-                          subtitle: Text('Price: ৳${product.price.toStringAsFixed(2)}'),
+                          subtitle: Text(
+                            'Price: ৳${product.price.toStringAsFixed(2)}',
+                          ),
                           trailing: Text(
                             'Qty: ${product.stockQuantity}',
                             style: Theme.of(context).textTheme.titleMedium,
@@ -79,7 +78,8 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => AddEditProductScreen(product: product),
+                                builder: (_) =>
+                                    AddEditProductScreen(product: product),
                               ),
                             );
                           },
@@ -95,9 +95,7 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => const AddEditProductScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const AddEditProductScreen()),
           );
         },
         icon: const Icon(Icons.add),

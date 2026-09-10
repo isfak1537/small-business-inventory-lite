@@ -9,7 +9,7 @@ import '../providers/inventory_provider.dart';
 class AddEditProductScreen extends StatefulWidget {
   final Product? product;
 
-  const AddEditProductScreen({Key? key, this.product}) : super(key: key);
+  const AddEditProductScreen({super.key, this.product});
 
   @override
   State<AddEditProductScreen> createState() => _AddEditProductScreenState();
@@ -32,7 +32,9 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
       text: widget.product != null ? widget.product!.price.toString() : '',
     );
     _stockController = TextEditingController(
-      text: widget.product != null ? widget.product!.stockQuantity.toString() : '',
+      text: widget.product != null
+          ? widget.product!.stockQuantity.toString()
+          : '',
     );
   }
 
@@ -44,7 +46,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
     super.dispose();
   }
 
-  void _saveProduct() {
+  Future<void> _saveProduct() async {
     // Validate the form
     if (_formKey.currentState!.validate()) {
       // Parse values
@@ -57,25 +59,24 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
       if (widget.product == null) {
         // Add new product behavior
         final newProduct = Product(
-          id: DateTime.now().millisecondsSinceEpoch.toString(), // Generate a simple unique ID
+          id: DateTime.now().millisecondsSinceEpoch
+              .toString(), // Generate a simple unique ID
           name: name,
           price: price,
           stockQuantity: stock,
         );
-        inventory.addProduct(newProduct);
+        await inventory.addProduct(newProduct);
       } else {
-        // Update existing product behavior
-        widget.product!.stockQuantity = stock;
         final updatedProduct = Product(
           id: widget.product!.id,
           name: name,
           price: price,
-          stockQuantity: stock, // We mutate the object we already have, but save it fully
+          stockQuantity: stock,
         );
-        inventory.updateProduct(updatedProduct);
+        await inventory.updateProduct(updatedProduct);
       }
 
-      // Automatically go back after saving
+      if (!mounted) return;
       Navigator.pop(context);
     }
   }
@@ -92,12 +93,8 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
           if (isEditing)
             IconButton(
               icon: const Icon(Icons.delete, color: Colors.redAccent),
-              onPressed: () {
-                // Delete action
-                context.read<InventoryProvider>().deleteProduct(widget.product!.id);
-                Navigator.pop(context);
-              },
-            )
+              onPressed: _deleteProduct,
+            ),
         ],
       ),
       body: Padding(
@@ -129,13 +126,16 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
                   border: OutlineInputBorder(),
                   prefixText: '৳ ',
                 ),
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return 'Please enter a price';
                   }
-                  if (double.tryParse(value) == null) {
-                    return 'Please enter a valid number';
+                  final price = double.tryParse(value);
+                  if (price == null || price < 0) {
+                    return 'Please enter a non-negative price';
                   }
                   return null;
                 },
@@ -153,8 +153,9 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
                   if (value == null || value.trim().isEmpty) {
                     return 'Please enter stock quantity';
                   }
-                  if (int.tryParse(value) == null) {
-                    return 'Please enter a valid integer';
+                  final quantity = int.tryParse(value);
+                  if (quantity == null || quantity < 0) {
+                    return 'Please enter a non-negative whole number';
                   }
                   return null;
                 },
@@ -176,5 +177,28 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _deleteProduct() async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete product?'),
+        content: const Text('This removes the product from local inventory.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (shouldDelete != true || !mounted) return;
+    await context.read<InventoryProvider>().deleteProduct(widget.product!.id);
+    if (mounted) Navigator.pop(context);
   }
 }

@@ -1,12 +1,11 @@
 {
-    "name": "inventory_app",
-    "short_name": "inventory_app",
+    "name": "Small Business Inventory Lite",
+    "short_name": "Inventory Lite",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#F8F9FA",
+    "theme_color": "#3F51B5",
+    "description": "Offline-first inventory management for small businesses.",
     "prefer_related_applications": false,
     "icons": [
         {

@@ -6,21 +6,23 @@ import 'package:inventory_app/providers/inventory_provider.dart';
 import 'package:inventory_app/providers/theme_provider.dart';
 
 void main() {
-  testWidgets('Inventory app widget renders', (WidgetTester tester) async {
-    final inventoryProvider = InventoryProvider();
-
+  testWidgets('shows the dashboard and navigates to inventory', (tester) async {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
-          ChangeNotifierProvider.value(value: inventoryProvider),
+          ChangeNotifierProvider(create: (_) => InventoryProvider()),
           ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ],
         child: const InventoryApp(),
       ),
     );
 
-    await tester.pump();
+    expect(find.text('Total Products'), findsOneWidget);
 
-    expect(find.byType(InventoryApp), findsOneWidget);
+    await tester.tap(find.text('Inventory'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Inventory List'), findsOneWidget);
+    expect(find.text('Add Product'), findsOneWidget);
   });
 }

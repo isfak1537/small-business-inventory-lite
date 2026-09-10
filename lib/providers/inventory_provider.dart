@@ -9,7 +9,7 @@ class InventoryProvider with ChangeNotifier {
   List<Product> _products = [];
 
   // Expose the current list of products to the UI.
-  List<Product> get products => _products;
+  List<Product> get products => List.unmodifiable(_products);
 
   // Derive total products
   int get totalProducts => _products.length;
@@ -62,15 +62,26 @@ class InventoryProvider with ChangeNotifier {
 
   // Record a sale: subtracts 'quantity' from the product's current stock
   Future<void> recordSale(String id, int quantity) async {
+    if (quantity <= 0) {
+      throw ArgumentError.value(
+        quantity,
+        'quantity',
+        'must be greater than zero',
+      );
+    }
     final product = _productBox.get(id);
     if (product != null) {
       if (product.stockQuantity >= quantity) {
-        product.stockQuantity -= quantity;
-        await _productBox.put(product.id, product);
+        await _productBox.put(
+          product.id,
+          product.copyWith(stockQuantity: product.stockQuantity - quantity),
+        );
         _loadProducts(); // Notify UI that a sale occurred
       } else {
         throw Exception('Not enough stock available');
       }
+    } else {
+      throw StateError('The selected product no longer exists');
     }
   }
 }

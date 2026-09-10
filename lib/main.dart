@@ -17,9 +17,11 @@ void main() async {
 
   // Initialize Hive storage mechanism for flutter
   await Hive.initFlutter();
-  
+
   // Register the generated adapter for our Product model
-  Hive.registerAdapter(ProductAdapter());
+  if (!Hive.isAdapterRegistered(ProductAdapter().typeId)) {
+    Hive.registerAdapter(ProductAdapter());
+  }
 
   // Create an instance of our inventory provider and initialize it (opens the Hive box)
   final inventoryProvider = InventoryProvider();
@@ -39,7 +41,7 @@ void main() async {
 }
 
 class InventoryApp extends StatelessWidget {
-  const InventoryApp({Key? key}) : super(key: key);
+  const InventoryApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +59,9 @@ class InventoryApp extends StatelessWidget {
           seedColor: Colors.indigo,
           brightness: Brightness.light,
         ),
-        scaffoldBackgroundColor: const Color(0xFFF8F9FA), // Clean off-white background
+        scaffoldBackgroundColor: const Color(
+          0xFFF8F9FA,
+        ), // Clean off-white background
         appBarTheme: const AppBarTheme(
           elevation: 0,
           backgroundColor: Colors.indigo,
@@ -72,10 +76,7 @@ class InventoryApp extends StatelessWidget {
           seedColor: Colors.indigo,
           brightness: Brightness.dark,
         ),
-        appBarTheme: const AppBarTheme(
-          elevation: 0,
-          centerTitle: true,
-        ),
+        appBarTheme: const AppBarTheme(elevation: 0, centerTitle: true),
       ),
       home: const MainNavigationScreen(),
     );
@@ -84,7 +85,7 @@ class InventoryApp extends StatelessWidget {
 
 // A simple bottom navigation wrapper to effortlessly switch between our main screens
 class MainNavigationScreen extends StatefulWidget {
-  const MainNavigationScreen({Key? key}) : super(key: key);
+  const MainNavigationScreen({super.key});
 
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();

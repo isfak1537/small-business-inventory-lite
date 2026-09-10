@@ -5,7 +5,7 @@ import '../providers/theme_provider.dart';
 // SettingsScreen manages simple app settings.
 // Crucially, it manages our extra-credit feature: the Theme toggle.
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({Key? key}) : super(key: key);
+  const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -13,10 +13,7 @@ class SettingsScreen extends StatelessWidget {
     final themeProvider = context.watch<ThemeProvider>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings & About'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('Settings & About'), centerTitle: true),
       body: ListView(
         children: [
           // Theme Toggle Section
@@ -42,7 +39,7 @@ class SettingsScreen extends StatelessWidget {
               'Features Provider for robust state management and Hive for '
               'a fast, localized NoSQL database. Designed with purely Material 3 principles.',
             ),
-          )
+          ),
         ],
       ),
     );

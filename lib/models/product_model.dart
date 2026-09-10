@@ -32,7 +32,7 @@ class Product {
   final String id;
   final String name;
   final double price;
-  int stockQuantity; // Mutable because making a sale deducts stock
+  final int stockQuantity;
 
   Product({
     required this.id,
@@ -40,4 +40,18 @@ class Product {
     required this.price,
     required this.stockQuantity,
   });
+
+  Product copyWith({
+    String? id,
+    String? name,
+    double? price,
+    int? stockQuantity,
+  }) {
+    return Product(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      price: price ?? this.price,
+      stockQuantity: stockQuantity ?? this.stockQuantity,
+    );
+  }
 }
